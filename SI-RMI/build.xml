@@ -1,0 +1,186 @@
+<?xml version="1.0"?>
+
+
+<!-- This file is intended for ANT, a Java based build tool. ANT is
+		 availale from http://jakarta.apache.org/ant/index.html
+	-->
+
+<project name="Casear" default="dist" basedir=".">
+
+	<!-- set global properties for this build -->
+	<property name="src" value="src"/>
+	<property name="build" value="build"/>
+	<property name="dist"  value="dist"/>
+	<property name="lib"  value="../ThirdParty"/>
+	<!--property name="rmicpath"  value="build/com/cybertivity/si/server/rmi"/-->
+	<property name="rmicpath"  value="build"/>
+
+
+	<target name="init">
+		<!-- Create the time stamp -->
+		<tstamp/>
+		<!-- Create the build directory structure used by compile -->
+		<mkdir dir="${build}"/>
+	</target>
+
+
+	<target name="compile" depends="init">
+		<!-- Compile the java code from ${src} into ${build} -->
+		<javac srcdir="${src}" destdir="${build}">
+			<classpath>
+				<pathelement path="${classpath}"/>
+				<pathelement location="${lib}/JDBC/jdbc2_0-stdext.jar"/>
+				<pathelement location="${lib}/JDBC/mysql.jar"/>
+				<pathelement location="${lib}/JRF/jrf.jar"/>
+				<pathelement location="${lib}/JRF/jrf-tests.jar"/>
+				<pathelement location="${lib}/JUnit/junit.jar"/>
+			</classpath>
+
+		</javac>
+	</target>
+
+	<target name="rmic" depends="compile">
+		<rmic base="${rmicpath}"  includes="com/cybertivity/si/server/rmi/*.class" >
+			<classpath>
+				<pathelement path="${classpath}"/>
+				<pathelement location="${lib}/JDBC/jdbc2_0-stdext.jar"/>
+				<pathelement location="${lib}/JDBC/mysql.jar"/>
+				<pathelement location="${lib}/JRF/jrf.jar"/>
+				<pathelement location="${lib}/JRF/jrf-tests.jar"/>
+				<pathelement location="${lib}/JUnit/junit.jar"/>
+			</classpath>
+		</rmic>
+	</target>
+
+
+	<target name="dist" depends="rmic">
+		<!-- Create the distribution directory -->
+		<mkdir dir="${dist}/lib"/>
+		<copy  todir="${build}" >
+			<fileset dir="${src}/com/cybertivity/si" >
+				<include name="**/*.properties"/>
+			</fileset>
+		</copy>
+		<!-- Put everything in ${build} into the MyProject-${DSTAMP}.jar file -->
+		<jar jarfile="${dist}/lib/si.jar" basedir="${build}"/>
+	</target>
+
+
+	<target name="scp" depends="dist">
+		<exec
+			executable="pscp"
+			os="Windows 2000"
+			timeout="50000">
+			<arg line="-pw 25457470 ${dist}/lib/si.jar arrowood@arrowood.myip.org:~/si"/>
+		</exec>
+	</target>
+
+
+	<target name="scponly" depends="init">
+		<exec
+			executable="pscp"
+			os="Windows 2000"
+			timeout="50000">
+			<arg line="-pw 25457470 ${dist}/lib/si.jar arrowood@arrowood.myip.org:~/si"/>
+		</exec>
+	</target>
+
+	<target name="client" depends="init">
+		<java classname="com.cybertivity.si.client.MainController" fork="yes" >
+			<classpath>
+				<pathelement path="${classpath}"/>
+				<pathelement location="${dist}/lib/si.jar"/>
+				<pathelement location="${lib}/JDBC/jdbc2_0-stdext.jar"/>
+				<pathelement location="${lib}/JDBC/mysql.jar"/>
+				<pathelement location="${lib}/JRF/jrf.jar"/>
+				<pathelement location="${lib}/JRF/jrf-tests.jar"/>
+				<pathelement location="${lib}/JUnit/junit.jar"/>
+				<pathelement location="${lib}/Log4J/log4j.jar"/>
+				<pathelement location="${lib}/Log4J/log4j-core.jar"/>
+			</classpath>
+		</java>
+	</target>
+
+	<target name="createTables" depends="init">
+		<java classname="com.cybertivity.si.server.util.DropCreateTables" fork="yes" >
+			<classpath>
+				<pathelement path="${classpath}"/>
+				<pathelement location="${dist}/lib/si.jar"/>
+				<pathelement location="${lib}/JDBC/jdbc2_0-stdext.jar"/>
+				<pathelement location="${lib}/JDBC/mysql.jar"/>
+				<pathelement location="${lib}/JRF/jrf.jar"/>
+				<pathelement location="${lib}/JRF/jrf-tests.jar"/>
+				<pathelement location="${lib}/JUnit/junit.jar"/>
+				<pathelement location="${lib}/Log4J/log4j.jar"/>
+				<pathelement location="${lib}/Log4J/log4j-core.jar"/>
+			</classpath>
+		</java>
+	</target>
+
+	<target name="dropCreateTables" depends="init">
+		<java classname="com.cybertivity.si.server.util.DropCreateTables" fork="yes" >
+			<arg value="-drop"/>
+			<classpath>
+				<pathelement path="${classpath}"/>
+				<pathelement location="${dist}/lib/si.jar"/>
+				<pathelement location="${lib}/JDBC/jdbc2_0-stdext.jar"/>
+				<pathelement location="${lib}/JDBC/mysql.jar"/>
+				<pathelement location="${lib}/JRF/jrf.jar"/>
+				<pathelement location="${lib}/JRF/jrf-tests.jar"/>
+				<pathelement location="${lib}/JUnit/junit.jar"/>
+				<pathelement location="${lib}/Log4J/log4j.jar"/>
+				<pathelement location="${lib}/Log4J/log4j-core.jar"/>
+			</classpath>
+		</java>
+	</target>
+
+	<target name="dropTables" depends="init">
+		<java classname="com.cybertivity.si.server.util.DropCreateTables" fork="yes" >
+			<arg value="-droponly"/>
+			<classpath>
+				<pathelement path="${classpath}"/>
+				<pathelement location="${dist}/lib/si.jar"/>
+				<pathelement location="${lib}/JDBC/jdbc2_0-stdext.jar"/>
+				<pathelement location="${lib}/JDBC/mysql.jar"/>
+				<pathelement location="${lib}/JRF/jrf.jar"/>
+				<pathelement location="${lib}/JRF/jrf-tests.jar"/>
+				<pathelement location="${lib}/JUnit/junit.jar"/>
+				<pathelement location="${lib}/Log4J/log4j.jar"/>
+				<pathelement location="${lib}/Log4J/log4j-core.jar"/>
+			</classpath>
+		</java>
+	</target>
+
+
+
+	<target name="clean">
+		<!-- Delete the ${build} and ${dist} directory trees -->
+		<delete dir="${build}"/>
+		<delete dir="${dist}"/>
+	</target>
+
+
+<!--
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+	<target name="Usage">
+		<echo>
+		ant build   - compile all project files, if a certain library is missing,
+						then the compilation of its dependents is skipped.
+
+		ant compile - compile files in local directory only
+
+		ant javadoc - build project javadoc files
+
+		ant jar     - build jar files
+
+		</echo>
+	</target>
+
+
+
+-->
+
+
+</project>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<library>
+  <!--JBuilder Library Definition File-->
+  <fullname>JRF</fullname>
+  <class>
+    <path>[lib/JRF/jrf.jar]</path>
+  </class>
+</library>
+
